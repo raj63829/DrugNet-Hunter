@@ -1,0 +1,217 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}NarcoTrace{% endblock %}</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome 6.6.0 -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+    integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+</head>
+<body class="bg-slate-50">
+
+  <!-- ================= NAVBAR ================= -->
+  <nav class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16">
+
+        <!-- Logo -->
+        <div class="flex items-center">
+          <a href="{% url 'home' %}" class="text-2xl font-bold text-blue-600">NarcoTrace</a>
+          <span class="ml-2 text-sm text-slate-600">A Cyber‑Intelligence System</span>
+        </div>
+
+        <!-- Navigation Links -->
+        <div class="flex items-center gap-6">
+          {% if user.is_authenticated %}
+          <!-- User Menu -->
+          <div class="flex items-center gap-4">
+            <div class="text-right">
+              <p class="text-sm font-semibold text-slate-900">{{ user.first_name|default:user.username }}</p>
+              <p class="text-xs text-slate-600">
+                {% if user.profile.role == 'admin' %}
+                  Administrator
+                {% elif user.profile.role == 'doctor' %}
+                  Doctor
+                {% else %}
+                  store
+                {% endif %}
+              </p>
+            </div>
+            <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">
+              {{ user.username|first|upper }}
+            </div>
+          </div>
+
+          <!-- Logout Button -->
+          <a href="{% url 'logout' %}" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-semibold text-sm transition">
+            Logout
+          </a>
+          {% else %}
+          <!-- Auth Links -->
+          <a href="{% url 'login' %}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold text-sm transition">
+            Login
+          </a>
+          <a href="{% url 'register' %}" class="px-4 py-2 bg-slate-200 text-slate-900 rounded-lg hover:bg-slate-300 font-semibold text-sm transition">
+            Register
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Messages -->
+    {% if messages %}
+      {% for message in messages %}
+        <div class="mb-4 p-4 rounded-lg
+          {% if message.tags == 'error' %}
+            bg-red-100 text-red-800 border border-red-300
+          {% elif message.tags == 'success' %}
+            bg-blue-100 text-blue-800 border border-blue-300
+          {% else %}
+            bg-blue-100 text-blue-800 border border-blue-300
+          {% endif %}
+          animate-fade-in">
+          <div class="flex justify-between items-start">
+            <span>{{ message }}</span>
+            <button onclick="this.parentElement.style.display='none'" class="text-lg font-bold cursor-pointer">&times;</button>
+          </div>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ================= FOOTER (Full Width) ================= -->
+  <footer class="w-full relative bg-gradient-to-br from-blue-950 via-blue-900 to-blue-950 text-blue-200 pt-14 pb-8 mt-16 border-t border-blue-800/40 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-12 items-center">
+
+        <!-- Left Column: Developer Details -->
+        <div class="flex items-center space-x-4 md:justify-start justify-center">
+          <img src="{% static 'images/raj.png' %}" alt="Raj Sharma"
+            class="w-16 h-16 rounded-full object-cover border-2 border-yellow-400 shadow-lg shadow-yellow-400/20">
+          <div class="pt-2">
+            <h5 class="text-xl font-bold text-white flex items-center gap-2">
+              Developed by Raj Sharma <i class="fas fa-laptop-code text-yellow-400"></i>
+            </h5>
+            <p class="text-blue-400 text-sm mt-1 leading-snug">
+              AI-powered health forecasting for early disease detection.
+            </p>
+            <p class="text-blue-400 text-xs mb-3">
+              A Framework Integrating Machine Learning and Optimization Techniques
+            </p>
+
+            <!-- Social Links -->
+            <div class="flex space-x-4 mb-2">
+              <a href="https://www.linkedin.com/in/raj-sharma9989" target="_blank" class="text-blue-400 hover:text-yellow-400 transition duration-300 hover:scale-110">
+                <i class="fab fa-linkedin fa-lg"></i>
+              </a>
+              <a href="https://github.com/" target="_blank" class="text-blue-400 hover:text-yellow-400 transition duration-300 hover:scale-110">
+                <i class="fab fa-github fa-lg"></i>
+              </a>
+              <a href="https://twitter.com/" target="_blank" class="text-blue-400 hover:text-yellow-400 transition duration-300 hover:scale-110">
+                <i class="fab fa-twitter fa-lg"></i>
+              </a>
+              <a href="https://www.instagram.com/i_am_raj_sharma_7" target="_blank" class="text-blue-400 hover:text-yellow-400 transition duration-300 hover:scale-110">
+                <i class="fab fa-instagram fa-lg"></i>
+              </a>
+            </div>
+
+            <p class="text-sm flex items-center gap-2">
+              <i class="fas fa-phone-alt text-yellow-400"></i>
+              <a href="tel:9618113710" class="hover:text-yellow-400 transition duration-300">+91 91823 44936</a>
+            </p>
+          </div>
+        </div>
+
+        <!-- Middle Column: Company Details -->
+        <div class="text-center md:text-left">
+          <div class="bg-blue-900/40 p-4 rounded-2xl border border-blue-700/40 shadow-lg shadow-blue-900/30 backdrop-blur-sm inline-block">
+            <img src="{% static 'images/ecls.jpg' %}" alt="ECLS Logo"
+              class="w-36 h-20 object-cover rounded-xl mx-auto mb-3 border-2 border-yellow-400 shadow-md shadow-yellow-300/20">
+            <h5 class="text-lg font-bold text-white mb-1">
+              ECLS <span class="text-yellow-400 font-normal">E-Code Learning Software Services</span>
+            </h5>
+            <p class="text-blue-400 text-sm mb-2">
+              <strong>Bheemreddy Prashanth Reddy</strong>, Managing Director
+            </p>
+            <p class="text-blue-400 text-sm flex justify-center md:justify-start items-center gap-3 mb-2">
+              <i class="fas fa-phone-alt text-yellow-400"></i>
+              <a href="tel:916006006" class="hover:text-yellow-400 transition duration-300">+91 91600 06006</a> |
+              <a href="tel:9182344936" class="hover:text-yellow-400 transition duration-300">+91 91823 44936</a>
+            </p>
+            <p class="text-blue-400 text-sm leading-snug mb-2">
+              Flat No: T2, Sai Landmark Apartments, Kamala Nagar,<br>
+              Near HDFC Bank, Chaithanyapuri, Hyderabad – 500060
+            </p>
+            <p class="text-blue-400 text-sm flex justify-center md:justify-start items-center gap-2 mb-1">
+              <i class="fas fa-globe text-yellow-400"></i>
+              <a href="https://www.ecodelearningsoftwareservices.com" target="_blank"
+                class="hover:text-yellow-400 transition duration-300">
+                ecodelearningsoftwareservices.com
+              </a>
+            </p>
+            <p class="text-blue-400 text-sm flex justify-center md:justify-start items-center gap-2">
+              <i class="fas fa-envelope text-yellow-400"></i>
+              <a href="mailto:ecodelearningsoftwareservices@gmail.com" class="hover:text-yellow-400 transition duration-300">
+                ecodelearningsoftwareservices@gmail.com
+              </a>
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Column: Professional Touch -->
+        <div class="flex flex-col items-center md:items-end justify-center space-y-4">
+          {% if user.is_authenticated %}
+          <p class="text-sm text-blue-300 text-center md:text-right">
+            Logged in as <span class="font-semibold text-teal-400">{{ user.username }}</span> |
+            <a href="{% url 'logout' %}" class="text-yellow-400 underline hover:text-teal-400 transition duration-300">
+              Logout
+            </a>
+          </p>
+          {% endif %}
+
+          <p class="text-sm text-blue-400 leading-relaxed text-center md:text-right">
+            Empowering mobility with intelligent analytics and sustainable optimization.
+          </p>
+
+          <div class="bg-gradient-to-tr from-blue-800/60 to-blue-700/50 p-4 rounded-xl border border-blue-700/40 shadow-lg shadow-blue-900/20 backdrop-blur-sm inline-block">
+            <p class="text-sm text-blue-300 font-semibold mb-1 flex items-center justify-end gap-2">
+              <i class="fas fa-user-tie text-yellow-400"></i> Contact to ECLS
+            </p>
+            <p class="text-blue-400 text-sm flex items-center justify-end gap-2">
+              <i class="fas fa-phone-alt text-yellow-400"></i>
+              <a href="tel:9160006006" class="hover:text-yellow-400 transition duration-300">+91 91600 06006</a>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Bottom -->
+      <div class="border-t border-blue-700/50 mt-10 pt-4 text-center text-sm text-blue-500">
+        <p>&copy; 2025 E-Code Learning Software Services. All Rights Reserved.</p>
+      </div>
+    </div>
+
+    <!-- Soft Animated Gradient Glow -->
+    <div class="absolute inset-0 bg-gradient-to-t from-teal-400/10 via-transparent to-transparent blur-3xl opacity-50 animate-pulse"></div>
+  </footer>
+
+</body>
+</html>

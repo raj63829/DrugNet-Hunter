@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50 py-8">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="mb-6">
+            <a href="{% url 'dashboard' %}" class="text-slate-600 hover:text-slate-900 flex items-center space-x-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                <span>Back to Dashboard</span>
+            </a>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-slate-900 mb-2">Model Performance Comparison</h2>
+                <p class="text-slate-600">Compare metrics across all trained models</p>
+            </div>
+
+            {% if models %}
+                <div class="space-y-8">
+                    {% for model in models %}
+                    <div class="bg-slate-50 rounded-xl p-6 border border-slate-200">
+                        <div class="mb-4">
+                            <h3 class="font-semibold text-slate-900 mb-1">{{ model.name }}</h3>
+                            <p class="text-sm text-slate-600">{{ model.get_algorithm_display }} • Target: {{ model.target_column }}</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <div class="mb-3">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="text-sm font-medium text-slate-700">Accuracy</span>
+                                        <span class="text-sm font-bold text-slate-900">{{ model.metrics.accuracy|floatformat:2 }}%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-200 rounded-full h-3">
+                                        <div class="bg-emerald-500 h-3 rounded-full transition-all duration-500" style="width: {{ model.metrics.accuracy }}%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="text-sm font-medium text-slate-700">Precision</span>
+                                        <span class="text-sm font-bold text-slate-900">{{ model.metrics.precision|floatformat:2 }}%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-200 rounded-full h-3">
+                                        <div class="bg-blue-500 h-3 rounded-full transition-all duration-500" style="width: {{ model.metrics.precision }}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="mb-3">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="text-sm font-medium text-slate-700">Recall</span>
+                                        <span class="text-sm font-bold text-slate-900">{{ model.metrics.recall|floatformat:2 }}%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-200 rounded-full h-3">
+                                        <div class="bg-amber-500 h-3 rounded-full transition-all duration-500" style="width: {{ model.metrics.recall }}%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="text-sm font-medium text-slate-700">F1 Score</span>
+                                        <span class="text-sm font-bold text-slate-900">{{ model.metrics.f1|floatformat:2 }}%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-200 rounded-full h-3">
+                                        <div class="bg-violet-500 h-3 rounded-full transition-all duration-500" style="width: {{ model.metrics.f1 }}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-12">
+                    <svg class="w-16 h-16 text-slate-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    <h3 class="text-lg font-medium text-slate-900 mb-2">No models to compare</h3>
+                    <p class="text-slate-600">Train at least one model to see comparisons</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

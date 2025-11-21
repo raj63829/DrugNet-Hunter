@@ -1,0 +1,481 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- ========== NARCOTRACE DASHBOARD ========== -->
+<div class="max-w-7xl mx-auto px-6 py-8 space-y-6">
+    <!-- ====== HEADER / Active Model ====== -->
+    {% if best_model %}
+    <div class="bg-gradient-to-r from-blue-900 to-blue-800 rounded-2xl p-6 text-white">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold mb-1">Active Detection Model — NarcoTrace</h2>
+                <p class="text-blue-300">{{ best_model.name }}</p>
+            </div>
+            <div class="flex items-center space-x-8">
+                <div class="text-center">
+                    <p class="text-sm text-blue-400">Accuracy</p>
+                    <p class="text-2xl font-bold">
+                        {% if best_model.metrics.accuracy %}{{ best_model.metrics.accuracy|floatformat:1 }}%{% else %}N/A{% endif %}
+                    </p>
+                </div>
+                <div class="text-center">
+                    <p class="text-sm text-blue-400">F1 Score</p>
+                    <p class="text-2xl font-bold">
+                        {% if best_model.metrics.f1 %}{{ best_model.metrics.f1|floatformat:1 }}%{% else %}N/A{% endif %}
+                    </p>
+                </div>
+                <div class="text-sm text-blue-300">
+                    <p>Last updated: {{ best_model.updated_at|date:"Y-m-d H:i" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ====== OVERVIEW PANELS ====== -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div class="bg-white rounded-2xl p-5 shadow border border-blue-200">
+            <p class="text-sm text-blue-500">Total Posts Scanned</p>
+            <p id="totalScanned" class="text-2xl font-bold mt-2">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow border border-blue-200">
+            <p class="text-sm text-blue-500">High-Risk Channels/Handles</p>
+            <p id="highRiskCount" class="text-2xl font-bold mt-2">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow border border-blue-200">
+            <p class="text-sm text-blue-500">Pending Reviews</p>
+            <p id="pendingReviews" class="text-2xl font-bold mt-2">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow border border-blue-200">
+            <p class="text-sm text-blue-500">Confirmed Illegal Offers</p>
+            <p id="confirmedOffers" class="text-2xl font-bold mt-2">0</p>
+        </div>
+    </div>
+
+    <!-- ====== CHARTS & MAP ====== -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="col-span-2 bg-white rounded-2xl p-6 shadow border border-blue-200">
+            <h3 class="text-xl font-bold mb-4">Detections Over Time</h3>
+            <!-- Placeholder for line chart (use Chart.js or your preferred lib) -->
+            <div id="detectionsChart" class="h-64 bg-blue-50 rounded-lg border border-blue-100 flex items-center justify-center">
+                <span class="text-blue-400">Line chart placeholder</span>
+            </div>
+
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 bg-blue-50 rounded-lg">
+                    <p class="text-xs text-blue-500">Platform Distribution</p>
+                    <div id="platformPie" class="h-28 flex items-center justify-center">
+                        <span class="text-blue-400">Pie chart placeholder</span>
+                    </div>
+                </div>
+                <div class="p-4 bg-blue-50 rounded-lg">
+                    <p class="text-xs text-blue-500">Risk-Level Counts</p>
+                    <div id="riskBar" class="h-28 flex items-center justify-center">
+                        <span class="text-blue-400">Bar chart placeholder</span>
+                    </div>
+                </div>
+                <div class="p-4 bg-blue-50 rounded-lg">
+                    <p class="text-xs text-blue-500">Geographic Hotspots (India)</p>
+                    <div id="indiaMap" class="h-28 flex items-center justify-center">
+                        <span class="text-blue-400">Map placeholder</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== ALERTS & QUICK ACTIONS ====== -->
+        <div class="bg-white rounded-2xl p-6 shadow border border-blue-200">
+            <h3 class="text-xl font-bold mb-4">Alerts & Quick Actions</h3>
+            <div id="alertsList" class="space-y-3 max-h-72 overflow-auto">
+                <!-- Alerts will be inserted here -->
+            </div>
+
+            <div class="mt-6 space-y-3">
+                <button id="btnScanNow" class="w-full bg-indigo-600 text-white px-4 py-2 rounded-lg">Trigger Scan</button>
+                <button id="btnExportSummary" class="w-full border border-blue-200 px-4 py-2 rounded-lg">Export Summary (CSV)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== LIVE FEED & SIDEBAR ====== -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Live Feed -->
+        <div class="col-span-2 bg-white rounded-2xl p-6 shadow border border-blue-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-bold">Live Feed / Data Monitoring</h3>
+                <div class="flex items-center space-x-2">
+                    <select id="filterPlatform" class="px-3 py-2 border rounded">
+                        <option value="">All Platforms</option>
+                        <option value="Telegram">Telegram</option>
+                        <option value="WhatsApp">WhatsApp</option>
+                        <option value="Instagram">Instagram</option>
+                    </select>
+                    <select id="filterRisk" class="px-3 py-2 border rounded">
+                        <option value="">All Risks</option>
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                    <input id="filterSubstance" placeholder="Substance" class="px-3 py-2 border rounded" />
+                    <input type="date" id="filterFrom" class="px-3 py-2 border rounded" />
+                    <input type="date" id="filterTo" class="px-3 py-2 border rounded" />
+                    <button id="applyFilters" class="px-3 py-2 bg-emerald-600 text-white rounded">Apply</button>
+                </div>
+            </div>
+
+            <div class="overflow-auto max-h-[520px]">
+                <table class="w-full text-left table-auto">
+                    <thead class="bg-blue-50 sticky top-0">
+                        <tr>
+                            <th class="px-4 py-2 text-xs text-blue-600">Post ID</th>
+                            <th class="px-4 py-2 text-xs text-blue-600">Platform</th>
+                            <th class="px-4 py-2 text-xs text-blue-600">Substance</th>
+                            <th class="px-4 py-2 text-xs text-blue-600">Risk Level</th>
+                            <th class="px-4 py-2 text-xs text-blue-600">Confidence</th>
+                            <th class="px-4 py-2 text-xs text-blue-600">Location</th>
+                            <th class="px-4 py-2 text-xs text-blue-600">Timestamp</th>
+                            <th class="px-4 py-2 text-xs text-blue-600">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="postsTableBody">
+                        <!-- Rows will be inserted by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-4 flex items-center justify-between">
+                <div>
+                    <button id="exportCSV" class="px-3 py-2 border rounded">Export CSV</button>
+                    <button id="exportPDF" class="px-3 py-2 border rounded">Export PDF</button>
+                </div>
+                <div class="text-sm text-blue-500" id="feedStatus">Showing latest results</div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar: Risk Analysis, Graph & Case Management -->
+        <div class="space-y-6">
+            <!-- Risk Analysis -->
+            <div class="bg-white rounded-2xl p-6 shadow border border-blue-200">
+                <h4 class="font-bold mb-3">Risk Analysis</h4>
+                <div id="riskAnalysis" class="space-y-3 text-sm text-blue-700">
+                    <p class="text-blue-500">Select a post to see classifier breakdown, detected keywords, OCR text and emojis.</p>
+                    <div id="riskDetails" class="text-xs text-blue-600">
+                        <p>Classifier Confidence: <span id="detailConfidence">—</span></p>
+                        <p>Risk Score: <span id="detailRiskScore">—</span></p>
+                        <p>Keywords: <span id="detailKeywords">—</span></p>
+                        <p>OCR Text: <span id="detailOCR">—</span></p>
+                        <p>Emoji Pattern: <span id="detailEmoji">—</span></p>
+                    </div>
+
+                    <div class="pt-3">
+                        <button id="markLegit" class="px-3 py-2 border rounded mr-2">Mark Legit</button>
+                        <button id="markSuspicious" class="px-3 py-2 bg-red-600 text-white rounded">Mark Suspicious</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Entity Graph -->
+            <div class="bg-white rounded-2xl p-6 shadow border border-blue-200">
+                <h4 class="font-bold mb-3">Entity Linking & Graph</h4>
+                <div id="entityGraph" class="h-72 bg-blue-50 rounded-lg border border-blue-100 flex items-center justify-center">
+                    <span class="text-blue-400">Graph visualization placeholder (use Cytoscape / Vis.js)</span>
+                </div>
+                <div class="mt-3 text-xs text-blue-500">Filter by: <select id="graphFilter" class="px-2 py-1 border rounded text-xs"><option value="">All</option><option value="Telegram">Telegram</option><option value="WhatsApp">WhatsApp</option><option value="Instagram">Instagram</option></select></div>
+            </div>
+
+            <!-- Case Management -->
+            <div class="bg-white rounded-2xl p-6 shadow border border-blue-200">
+                <h4 class="font-bold mb-3">Case Management</h4>
+                <div class="text-sm text-blue-700">
+                    <button id="createCase" class="w-full mb-3 px-3 py-2 bg-indigo-600 text-white rounded">Create New Case</button>
+                    <div id="caseList" class="space-y-2 max-h-44 overflow-auto">
+                        <!-- case items -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== MANAGEMENT & REPORTS ROW ====== -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- User Management -->
+        <div class="bg-white rounded-2xl p-6 shadow border border-blue-200">
+            <h4 class="font-bold mb-3">User Management (Admin)</h4>
+            <div id="userManagement" class="text-sm text-blue-700">
+                <p class="text-xs text-blue-500 mb-2">Users: <span id="userCount">0</span></p>
+                <div id="userList" class="space-y-2 max-h-44 overflow-auto"></div>
+                <div class="mt-3">
+                    <button id="btnAddUser" class="px-3 py-2 bg-emerald-600 text-white rounded mr-2">Add User</button>
+                    <button id="btnManageRoles" class="px-3 py-2 border rounded">Manage Roles</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports & Analytics -->
+        <div class="bg-white rounded-2xl p-6 shadow border border-blue-200">
+            <h4 class="font-bold mb-3">Reports & Analytics</h4>
+            <div class="text-sm text-blue-700 space-y-3">
+                <button id="generateDaily" class="w-full px-3 py-2 border rounded">Generate Daily Report (PDF)</button>
+                <button id="generateWeekly" class="w-full px-3 py-2 border rounded">Generate Weekly Report (PDF)</button>
+                <button id="exportResearchCSV" class="w-full px-3 py-2 border rounded">Export Research CSV</button>
+            </div>
+        </div>
+
+        <!-- Audit & Settings -->
+        <div class="bg-white rounded-2xl p-6 shadow border border-blue-200">
+            <h4 class="font-bold mb-3">Audit & Settings</h4>
+            <div class="text-sm text-blue-700 space-y-3">
+                <div>
+                    <p class="text-xs text-blue-500">Audit Log (last 24h)</p>
+                    <div id="auditLog" class="max-h-36 overflow-auto text-xs text-blue-600"></div>
+                </div>
+
+                <div>
+                    <p class="text-xs text-blue-500 mt-3">Configuration</p>
+                    <div class="mt-2 space-y-2">
+                        <label class="block text-xs">High Risk Threshold (%)
+                            <input id="thresholdInput" type="number" min="0" max="100" value="85" class="w-full mt-1 px-2 py-1 border rounded text-sm" />
+                        </label>
+                        <label class="block text-xs">Platforms to Monitor
+                            <div class="mt-1 space-x-2">
+                                <label><input type="checkbox" id="monTelegram" checked> Telegram</label>
+                                <label><input type="checkbox" id="monWhatsApp" checked> WhatsApp</label>
+                                <label><input type="checkbox" id="monInstagram" checked> Instagram</label>
+                            </div>
+                        </label>
+                        <button id="saveSettings" class="px-3 py-2 bg-indigo-600 text-white rounded">Save Settings</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODALS / DETAILS ====== -->
+<!-- Post Details Modal -->
+<div id="postModal" class="fixed inset-0 bg-black bg-opacity-40 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-lg w-11/12 md:w-3/4 lg:w-1/2 p-6">
+        <div class="flex items-start justify-between">
+            <h4 id="modalTitle" class="text-lg font-bold">Post Details</h4>
+            <button id="closeModal" class="text-blue-500">Close</button>
+        </div>
+        <div class="mt-4 space-y-3 text-sm text-blue-700">
+            <p><strong>Post ID:</strong> <span id="modalPostId">—</span></p>
+            <p><strong>Platform:</strong> <span id="modalPlatform">—</span></p>
+            <p><strong>Channel / Handle:</strong> <span id="modalHandle">—</span></p>
+            <p><strong>Message:</strong></p>
+            <pre id="modalMessage" class="whitespace-pre-wrap bg-blue-50 p-3 rounded text-xs"></pre>
+
+            <div>
+                <p class="font-semibold">Extracted Metadata</p>
+                <p>Phone numbers: <span id="modalPhones">—</span></p>
+                <p>Payment handles: <span id="modalPayments">—</span></p>
+                <p>Detected keywords: <span id="modalKeywords">—</span></p>
+                <p>Image OCR: <span id="modalOCR">—</span></p>
+                <p>Evidence hashes (images): <span id="modalHashes">—</span></p>
+            </div>
+
+            <div class="flex items-center space-x-3 mt-4">
+                <button id="createCaseFromPost" class="px-3 py-2 bg-indigo-600 text-white rounded">Create Case</button>
+                <button id="viewConnections" class="px-3 py-2 border rounded">View Graph Connections</button>
+                <button id="downloadEvidence" class="px-3 py-2 border rounded">Download Evidence</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== JAVASCRIPT FOR REAL-TIME UPDATES & UI ========== -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // ====== Config / Endpoints ======
+    const LIVE_API = "{% url 'narco_live_data_api' %}";    // should return overview & charts
+    const POSTS_API = "{% url 'narco_posts_api' %}";      // paginated posts with filters
+    const POST_DETAIL_API = (post_id) => `{% url 'narco_post_detail_api' post_id=0 %}`.replace('/0/', `/${post_id}/`);
+
+    // ====== Helpers ======
+    function el(selector) { return document.querySelector(selector); }
+    function createAlertHTML(a) {
+        return `<div class="p-3 rounded-lg bg-${a.level === 'high' ? 'red' : a.level === 'medium' ? 'amber' : 'blue'}-50 border-l-4 border-${a.level === 'high' ? 'red' : a.level === 'medium' ? 'amber' : 'blue'}-500">
+                    <div class="text-sm"><strong>${a.title}</strong></div>
+                    <div class="text-xs text-blue-600 mt-1">${a.message}</div>
+                    <div class="text-xs text-blue-400 mt-1">${a.timestamp}</div>
+                </div>`;
+    }
+
+    // ====== Fetch live overview and charts data ======
+    async function fetchLiveOverview() {
+        try {
+            const res = await fetch(LIVE_API);
+            if (!res.ok) throw new Error('Failed overview');
+            const data = await res.json();
+
+            // Overview counters
+            el('#totalScanned').textContent = data.total_scanned || 0;
+            el('#highRiskCount').textContent = data.high_risk_count || 0;
+            el('#pendingReviews').textContent = data.pending_reviews || 0;
+            el('#confirmedOffers').textContent = data.confirmed_offers || 0;
+
+            // Alerts
+            const alertsList = el('#alertsList');
+            alertsList.innerHTML = '';
+            (data.alerts || []).forEach(a => {
+                // safe insertion: build element rather than innerHTML if integrating untrusted content
+                const div = document.createElement('div');
+                div.className = 'p-3 rounded-lg bg-red-50 border-l-4 border-red-500';
+                div.innerHTML = `<div class="flex items-center justify-between"><div><strong>${a.title}</strong><div class="text-xs text-blue-600">${a.message}</div></div><div class="text-xs text-blue-400">${a.timestamp}</div></div>`;
+                alertsList.appendChild(div);
+            });
+
+            // Chart placeholders - the backend should return series for your charting lib
+            // For now we simply add a minimal text summary
+            el('#detectionsChart').innerHTML = `<div class="text-xs text-blue-500">Last 7 days: ${data.last_7_days_total || 0} detections</div>`;
+            el('#platformPie').innerHTML = `<div class="text-xs text-blue-500">Telegram: ${data.by_platform?.Telegram || 0}, WhatsApp: ${data.by_platform?.WhatsApp || 0}, Instagram: ${data.by_platform?.Instagram || 0}</div>`;
+            el('#riskBar').innerHTML = `<div class="text-xs text-blue-500">High: ${data.by_risk?.High || 0}, Medium: ${data.by_risk?.Medium || 0}, Low: ${data.by_risk?.Low || 0}</div>`;
+            el('#indiaMap').innerHTML = `<div class="text-xs text-blue-500">Hotspots: ${Object.keys(data.hotspots || {}).length}</div>`;
+
+        } catch (err) {
+            console.error('Overview fetch error', err);
+        }
+    }
+
+    // ====== Posts table fetch & render ======
+    async function fetchPosts(params = {}) {
+        try {
+            // Build query string
+            const qs = new URLSearchParams(params);
+            const res = await fetch(POSTS_API + '?' + qs.toString());
+            if (!res.ok) throw new Error('Failed posts');
+            const data = await res.json();
+            const tbody = el('#postsTableBody');
+            tbody.innerHTML = '';
+
+            (data.results || []).forEach(post => {
+                const tr = document.createElement('tr');
+                tr.className = 'border-b';
+                tr.innerHTML = `
+                    <td class="px-4 py-3 text-sm">${post.id}</td>
+                    <td class="px-4 py-3 text-sm">${post.platform}</td>
+                    <td class="px-4 py-3 text-sm">${post.substance || '-'}</td>
+                    <td class="px-4 py-3 text-sm"><span class="px-2 py-1 rounded text-xs ${post.risk_level === 'High' ? 'bg-red-100 text-red-700' : post.risk_level === 'Medium' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700'}">${post.risk_level}</span></td>
+                    <td class="px-4 py-3 text-sm">${(post.confidence*100).toFixed(1)}%</td>
+                    <td class="px-4 py-3 text-sm">${post.location || '-'}</td>
+                    <td class="px-4 py-3 text-sm">${post.timestamp}</td>
+                    <td class="px-4 py-3 text-sm">
+                        <button data-id="${post.id}" class="viewPost px-2 py-1 border rounded text-xs">View</button>
+                        <button data-id="${post.id}" class="caseBtn px-2 py-1 border rounded text-xs ml-1">Create Case</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            el('#feedStatus').textContent = `Showing ${data.results?.length || 0} posts`;
+        } catch (err) {
+            console.error('Posts fetch error', err);
+        }
+    }
+
+    // ====== Post detail fetch & modal display ======
+    async function showPostModal(postId) {
+        try {
+            const res = await fetch(POST_DETAIL_API(postId));
+            if (!res.ok) throw new Error('Failed detail');
+            const post = await res.json();
+            el('#modalPostId').textContent = post.id;
+            el('#modalPlatform').textContent = post.platform;
+            el('#modalHandle').textContent = post.handle || '-';
+            el('#modalMessage').textContent = post.text || '-';
+            el('#modalPhones').textContent = (post.phones || []).join(', ') || '-';
+            el('#modalPayments').textContent = (post.payment_handles || []).join(', ') || '-';
+            el('#modalKeywords').textContent = (post.keywords || []).join(', ') || '-';
+            el('#modalOCR').textContent = (post.ocr || []).join(' | ') || '-';
+            el('#modalHashes').textContent = (post.image_hashes || []).join(', ') || '-';
+
+            // Risk detail panel update
+            el('#detailConfidence').textContent = post.confidence ? (post.confidence*100).toFixed(1) + '%' : '-';
+            el('#detailRiskScore').textContent = post.risk_score ? post.risk_score.toFixed(2) : '-';
+            el('#detailKeywords').textContent = (post.keywords || []).join(', ') || '-';
+            el('#detailOCR').textContent = (post.ocr || []).join(' | ') || '-';
+            el('#detailEmoji').textContent = (post.emojis || []).join(' ') || '-';
+
+            el('#postModal').classList.remove('hidden');
+            el('#postModal').classList.add('flex');
+        } catch (err) {
+            console.error('Detail fetch error', err);
+        }
+    }
+
+    // ====== Event delegation for dynamic table buttons ======
+    document.addEventListener('click', (e) => {
+        if (e.target.matches('.viewPost')) {
+            const id = e.target.dataset.id;
+            showPostModal(id);
+        }
+        if (e.target.matches('#closeModal')) {
+            el('#postModal').classList.add('hidden');
+            el('#postModal').classList.remove('flex');
+        }
+        if (e.target.matches('.caseBtn')) {
+            const id = e.target.dataset.id;
+            // Trigger create case flow (open modal or call API). Here we simply open detail then analyst can create case.
+            showPostModal(id);
+        }
+        if (e.target.matches('#createCaseFromPost')) {
+            // Implement case creation POST to backend
+            const postId = el('#modalPostId').textContent;
+            // Example: fetch('/api/cases/', {method:'POST', body: JSON.stringify({post_id:postId})})
+            alert(`Create case for post ${postId} (implement backend)`);
+        }
+    });
+
+    // ====== Filters apply ======
+    el('#applyFilters').addEventListener('click', () => {
+        const params = {
+            platform: el('#filterPlatform').value,
+            risk_level: el('#filterRisk').value,
+            substance: el('#filterSubstance').value,
+            from: el('#filterFrom').value,
+            to: el('#filterTo').value,
+            page_size: 50
+        };
+        fetchPosts(params);
+    });
+
+    // ====== Initial fetch ======
+    fetchLiveOverview();
+    fetchPosts({page_size: 50});
+
+    // ====== Periodic refresh ======
+    setInterval(() => {
+        fetchLiveOverview();
+        fetchPosts({page_size: 50});
+    }, 5000);
+
+    // ====== Settings & actions examples ======
+    el('#saveSettings').addEventListener('click', () => {
+        const settings = {
+            threshold: el('#thresholdInput').value,
+            monitor: {
+                telegram: el('#monTelegram').checked,
+                whatsapp: el('#monWhatsApp').checked,
+                instagram: el('#monInstagram').checked
+            }
+        };
+        // POST settings to backend
+        console.log('Save settings', settings);
+        alert('Settings saved (implement backend endpoint)');
+    });
+
+    el('#exportCSV').addEventListener('click', () => {
+        // call export endpoint or assemble CSV client-side from current table
+        alert('Export CSV (implement export endpoint)');
+    });
+    el('#exportPDF').addEventListener('click', () => {
+        alert('Export PDF (implement export endpoint)');
+    });
+
+    // Simple placeholder handlers for demo buttons
+    el('#btnScanNow').addEventListener('click', () => { alert('Triggered scan (implement backend job)'); });
+    el('#btnExportSummary').addEventListener('click', () => { alert('Export summary (implement)'); });
+});
+</script>
+{% endblock %}

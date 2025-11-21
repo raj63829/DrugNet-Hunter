@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Import AIMed Dataset - AIMed Prognosis{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-blue-600 to-blue-800 text-white rounded-lg p-8 mb-8">
+        <h1 class="text-3xl font-bold mb-2">Import AIMed Prognosis Dataset</h1>
+        <p class="text-blue-100">52,000 patient records with disease predictions</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-8 space-y-6">
+        <!-- Dataset Information -->
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+            <h2 class="text-lg font-bold text-slate-900 mb-4">Dataset Information</h2>
+            <div class="space-y-3 text-slate-700">
+                <div class="flex justify-between">
+                    <span class="font-semibold">Total Records:</span>
+                    <span>52,000 patient records</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="font-semibold">Features:</span>
+                    <span>28 medical and lifestyle features</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="font-semibold">Target Diseases:</span>
+                    <span>Diabetes, Hypertension, Heart Disease, CKD, COPD, Asthma</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="font-semibold">Data Quality:</span>
+                    <span>Comprehensive medical data with vital signs and lab values</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features List -->
+        <div>
+            <h2 class="text-lg font-bold text-slate-900 mb-4">Included Features</h2>
+            <div class="grid grid-cols-2 gap-3">
+                <div class="text-sm text-slate-700">
+                    <strong>Vital Signs:</strong>
+                    <ul class="list-disc list-inside text-slate-600 mt-1">
+                        <li>Age, Sex, BMI</li>
+                        <li>Blood Pressure</li>
+                        <li>Heart Rate</li>
+                        <li>Temperature</li>
+                    </ul>
+                </div>
+                <div class="text-sm text-slate-700">
+                    <strong>Lab Values:</strong>
+                    <ul class="list-disc list-inside text-slate-600 mt-1">
+                        <li>Cholesterol levels</li>
+                        <li>Glucose & HbA1c</li>
+                        <li>Kidney function</li>
+                        <li>Triglycerides</li>
+                    </ul>
+                </div>
+                <div class="text-sm text-slate-700">
+                    <strong>Lifestyle:</strong>
+                    <ul class="list-disc list-inside text-slate-600 mt-1">
+                        <li>Smoking status</li>
+                        <li>Alcohol consumption</li>
+                        <li>Physical activity</li>
+                    </ul>
+                </div>
+                <div class="text-sm text-slate-700">
+                    <strong>Medical History:</strong>
+                    <ul class="list-disc list-inside text-slate-600 mt-1">
+                        <li>Family history</li>
+                        <li>Comorbidities</li>
+                        <li>Medications</li>
+                        <li>Wearable data</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Import Form -->
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <p class="text-sm text-slate-700">
+                    <strong>Note:</strong> This will download the dataset from Vercel Blob Storage and import it into your database. 
+                    This may take a few minutes depending on your internet connection.
+                </p>
+            </div>
+
+            <div class="flex gap-4">
+                <button type="submit" class="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold">
+                    Import Dataset
+                </button>
+                <a href="{% url 'dashboard' %}" class="flex-1 px-6 py-3 bg-slate-200 text-slate-900 rounded-lg hover:bg-slate-300 font-semibold text-center">
+                    Cancel
+                </a>
+            </div>
+        </form>
+
+        <!-- Benefits -->
+        <div class="bg-slate-50 rounded-lg p-6">
+            <h2 class="text-lg font-bold text-slate-900 mb-4">Why Use This Dataset?</h2>
+            <ul class="space-y-2 text-slate-700">
+                <li class="flex items-start">
+                    <span class="text-blue-600 font-bold mr-3">✓</span>
+                    <span>Large, diverse patient population for robust model training</span>
+                </li>
+                <li class="flex items-start">
+                    <span class="text-blue-600 font-bold mr-3">✓</span>
+                    <span>Comprehensive medical features covering multiple disease types</span>
+                </li>
+                <li class="flex items-start">
+                    <span class="text-blue-600 font-bold mr-3">✓</span>
+                    <span>Real-world data with realistic distributions and patterns</span>
+                </li>
+                <li class="flex items-start">
+                    <span class="text-blue-600 font-bold mr-3">✓</span>
+                    <span>Pre-labeled disease outcomes for supervised learning</span>
+                </li>
+                <li class="flex items-start">
+                    <span class="text-blue-600 font-bold mr-3">✓</span>
+                    <span>Ideal for training production-ready disease prediction models</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
